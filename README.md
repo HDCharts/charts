@@ -15,14 +15,20 @@
 
 <p align="center">
   <a href="https://central.sonatype.com/artifact/io.github.hdcharts/charts/overview">
-    <img src="https://img.shields.io/maven-central/v/io.github.hdcharts/charts.svg?label=Maven%20Central" />
+    <img src="https://img.shields.io/badge/Release-v3.1.0-2E7D32" alt="Release v3.1.0" />
   </a>
+  <img src="https://img.shields.io/badge/Compose_Multiplatform-1.12.2-4285F4?logo=jetpackcompose" alt="Compose Multiplatform 1.12.2" />
+  <img src="https://img.shields.io/badge/Kotlin_Multiplatform-2.4.21-0095D5?logo=kotlin" alt="Kotlin Multiplatform 2.4.21" />
+  <img src="https://img.shields.io/badge/AGP-9.5.0-2E7D32?logo=android" alt="AGP 9.5.0" />
+</p>
+
+<p align="center">
   <a href="https://central.sonatype.com/repository/maven-snapshots/io/github/hdcharts/charts/maven-metadata.xml">
-    <img src="https://img.shields.io/badge/Snapshots-v3.2.0--SNAPSHOT-4285F4" />
+    <img src="https://img.shields.io/badge/Snapshot-v3.2.0--SNAPSHOT-8A4B08" alt="Snapshot v3.2.0-SNAPSHOT" />
   </a>
-  <img src="https://img.shields.io/badge/Compose_Multiplatform-1.12.2-4285F4?logo=jetpackcompose" />
-  <img src="https://img.shields.io/badge/Kotlin_Multiplatform-2.4.21-0095D5?logo=kotlin" />
-  <img src="https://img.shields.io/badge/AGP-9.5.0-2E7D32?logo=android" />
+  <img src="https://img.shields.io/badge/Compose_Multiplatform-1.12.2-4285F4?logo=jetpackcompose" alt="Compose Multiplatform 1.12.2" />
+  <img src="https://img.shields.io/badge/Kotlin_Multiplatform-2.4.21-0095D5?logo=kotlin" alt="Kotlin Multiplatform 2.4.21" />
+  <img src="https://img.shields.io/badge/AGP-9.5.1-2E7D32?logo=android" alt="AGP 9.5.1" />
 </p>
 
 <p align="center">
