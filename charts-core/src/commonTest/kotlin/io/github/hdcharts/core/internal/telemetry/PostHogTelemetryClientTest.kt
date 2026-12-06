@@ -2,6 +2,7 @@ package io.github.hdcharts.core.internal.telemetry
 
 import com.posthog.kmp.PersonProfiles
 import com.posthog.kmp.PostHogEvent
+import com.posthog.kmp.PostHogEventOptions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,7 +25,8 @@ class PostHogTelemetryClientTest {
         assertFalse(config.sendFeatureFlagEvent)
         assertFalse(config.preloadFeatureFlags)
         assertEquals(PersonProfiles.NEVER, config.personProfiles)
-        assertEquals(false, config.sessionRecording?.enabled)
+        assertFalse(config.surveys)
+        assertNull(config.sessionReplay)
         assertEquals(false, config.errorTracking?.autoCapture)
     }
 
@@ -50,14 +52,16 @@ class PostHogTelemetryClientTest {
                     "values" to listOf(1, 2),
                     "token" to "phc_hdcharts_test",
                     "\$lib" to "posthog-kmp",
-                    "\$lib_version" to "0.10.0",
+                    "\$lib_version" to "1.1.0",
                 ),
+                options = mapOf(PostHogEventOptions.PROCESS_PERSON_PROFILE to true, "unrelated" to true),
             )
 
         val filtered = assertNotNull(filterTelemetryEvent(incoming, platform, enabled = true))
 
         assertEquals("persistent-installation-id", filtered.distinctId)
         assertEquals("persistent-installation-id", filtered.properties["installation_id"])
+        assertEquals(mapOf(PostHogEventOptions.PROCESS_PERSON_PROFILE to false), filtered.options)
         assertEquals(
             mapOf(
                 "chart_type" to "line",
@@ -66,7 +70,7 @@ class PostHogTelemetryClientTest {
                 "hdcharts_version" to TelemetryBuildConfig.CHARTS_VERSION,
                 "token" to "phc_hdcharts_test",
                 "\$lib" to "posthog-kmp",
-                "\$lib_version" to "0.10.0",
+                "\$lib_version" to "1.1.0",
                 "\$process_person_profile" to false,
                 "\$geoip_disable" to true,
             ),
@@ -111,7 +115,8 @@ class PostHogTelemetryClientTest {
         assertFalse(config.sendFeatureFlagEvent)
         assertFalse(config.preloadFeatureFlags)
         assertEquals(PersonProfiles.NEVER, config.personProfiles)
-        assertEquals(false, config.sessionRecording?.enabled)
+        assertFalse(config.surveys)
+        assertNull(config.sessionReplay)
         assertEquals(false, config.errorTracking?.autoCapture)
     }
 }
