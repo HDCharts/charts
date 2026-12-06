@@ -62,7 +62,7 @@ mavenPublish = "0.37.0"
 buildConfig = "6.1.2"
 # https://github.com/JLLeitschuh/ktlint-gradle
 ktlint = "14.2.0"
-axion-release = "1.21.4"
+axion-release = "1.21.5"
 # https://insert-koin.io
 # https://mvnrepository.com/artifact/io.insert-koin/koin-bom
 koin-bom = "4.2.2"
