@@ -24,7 +24,7 @@ compose-plugin = "1.12.2"
 compose-material-icons = "1.7.3"
 compose-mpp-material3 = "1.9.0"
 # https://plugins.gradle.org/plugin/org.jetbrains.kotlin.multiplatform
-kotlin-multiplatform = "2.4.21"
+kotlin-multiplatform = "2.5.0"
 # https://developer.android.com/studio/preview/compose-screenshot-testing
 compose-screenshot = "0.0.1-alpha16"
 # Coroutines version
@@ -32,12 +32,12 @@ kotlinx-coroutines = "1.11.0"
 posthog-kmp = "1.1.0"
 kotlinx-collections-immutable = "0.5.2"
 # https://github.com/Kotlin/kotlinx.serialization
-kotlinx-serialization = "1.12.0"
+kotlinx-serialization = "1.13.0"
 # https://github.com/Kotlin/kotlinx-datetime
 kotlinx-datetime = "0.8.0"
 # https://ktor.io
-ktor = "3.6.1"
-ksp = "2.3.12"
+ktor = "3.6.2"
+ksp = "2.3.15"
 compose-gif-recorder = "0.1.7"
 # https://www.cve.org/CVERecord?id=CVE-2024-7254
 protobuf-security = "3.25.5"
@@ -62,7 +62,7 @@ mavenPublish = "0.37.0"
 buildConfig = "6.1.2"
 # https://github.com/JLLeitschuh/ktlint-gradle
 ktlint = "14.2.0"
-axion-release = "1.21.4"
+axion-release = "1.21.5"
 # https://insert-koin.io
 # https://mvnrepository.com/artifact/io.insert-koin/koin-bom
 koin-bom = "4.2.2"

@@ -50,7 +50,7 @@ runs:
         echo "vendor=$vendor" >> "$GITHUB_OUTPUT"
     - name: Set up JetBrains daemon JDK
       id: daemon-jdk
-      uses: actions/setup-java@v6.1.0
+      uses: actions/setup-java@v6.3.0
       with:
         java-version: ${{ steps.daemon-jdk-spec.outputs.version }}
         distribution: ${{ steps.daemon-jdk-spec.outputs.vendor }}
@@ -64,7 +64,7 @@ runs:
 
     - name: Set up JDK 17
       id: java
-      uses: actions/setup-java@v6.1.0
+      uses: actions/setup-java@v6.3.0
       with:
         java-version: 17
         distribution: 'zulu'
