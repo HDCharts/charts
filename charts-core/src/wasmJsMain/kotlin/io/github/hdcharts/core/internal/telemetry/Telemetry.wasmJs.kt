@@ -22,7 +22,6 @@ private fun disableWebTracking(sdk: JsAny): Unit =
             capture_heatmaps: false,
             capture_performance: false,
             capture_dead_clicks: false,
-            disable_surveys: true,
             disable_product_tours: true,
             disable_conversations: true,
             disable_external_dependency_loading: true,

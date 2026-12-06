@@ -1,13 +1,12 @@
 package io.github.hdcharts.core.internal.telemetry
 
-import com.posthog.kmp.ErrorTrackingConfig
 import com.posthog.kmp.PersonProfiles
 import com.posthog.kmp.PostHog
 import com.posthog.kmp.PostHogBeforeSend
 import com.posthog.kmp.PostHogConfig
 import com.posthog.kmp.PostHogContext
 import com.posthog.kmp.PostHogEvent
-import com.posthog.kmp.SessionRecordingConfig
+import com.posthog.kmp.PostHogEventOptions
 import io.github.hdcharts.core.ChartsTelemetry
 
 internal const val CHART_DISPLAYED = "hdcharts_chart_displayed"
@@ -47,21 +46,24 @@ internal class PostHogTelemetryClient(
         configOverride?.invoke(platform) ?: baseTelemetryConfig(platform)
 }
 
-internal fun baseTelemetryConfig(platform: TelemetryPlatform): PostHogConfig =
-    PostHogConfig(
-        projectToken = TelemetryBuildConfig.POSTHOG_PROJECT_TOKEN,
-        host = TelemetryBuildConfig.POSTHOG_HOST,
-        captureApplicationLifecycleEvents = false,
-        captureScreenViews = false,
-        captureDeepLinks = false,
-        capturePushNotificationSubscriptions = false,
-        capturePushNotificationOpened = false,
-        sendFeatureFlagEvent = false,
-        preloadFeatureFlags = false,
-        personProfiles = PersonProfiles.NEVER,
-        sessionRecording = SessionRecordingConfig(enabled = false),
-        autocapture = false,
-        errorTracking = ErrorTrackingConfig(autoCapture = false),
+internal fun baseTelemetryConfig(
+    platform: TelemetryPlatform,
+    projectToken: String = TelemetryBuildConfig.POSTHOG_PROJECT_TOKEN,
+    configure: PostHogConfig.Builder.() -> Unit = {},
+): PostHogConfig =
+    PostHogConfig(projectToken) {
+        host = TelemetryBuildConfig.POSTHOG_HOST
+        captureApplicationLifecycleEvents = false
+        captureScreenViews = false
+        captureDeepLinks = false
+        capturePushNotificationSubscriptions = false
+        capturePushNotificationOpened = false
+        sendFeatureFlagEvent = false
+        preloadFeatureFlags = false
+        personProfiles = PersonProfiles.NEVER
+        autocapture = false
+        surveys = false
+        errorTracking { autoCapture = false }
         beforeSend =
             listOf(
                 PostHogBeforeSend {
@@ -70,8 +72,9 @@ internal fun baseTelemetryConfig(platform: TelemetryPlatform): PostHogConfig =
                     // than a host application's later `identify(...)`.
                     filterTelemetryEvent(it, platform, ChartsTelemetry.enabled, PostHog.getAnonymousId())
                 },
-            ),
-    )
+            )
+        configure()
+    }
 
 internal fun filterTelemetryEvent(
     event: PostHogEvent,
@@ -80,9 +83,11 @@ internal fun filterTelemetryEvent(
     installationId: String? = event.distinctId,
 ): PostHogEvent? {
     if (!enabled || event.event != CHART_DISPLAYED) return null
-    return event.copy(
+    return event.copy {
         // Attribute chart usage to the persistent installation identity, never a host user.
-        distinctId = installationId ?: event.distinctId,
+        distinctId = installationId ?: event.distinctId
+        // Native Capture v1 uses options. Wasm uses the legacy property below.
+        options = mapOf(PostHogEventOptions.PROCESS_PERSON_PROFILE to false)
         properties =
             mapOf(
                 "chart_type" to event.properties["chart_type"],
@@ -95,8 +100,8 @@ internal fun filterTelemetryEvent(
                 "\$lib_version" to event.properties["\$lib_version"],
                 "\$process_person_profile" to false,
                 "\$geoip_disable" to true,
-            ),
-    )
+            )
+    }
 }
 
 /** Extra native SDK privacy settings not exposed by the KMP configuration. */

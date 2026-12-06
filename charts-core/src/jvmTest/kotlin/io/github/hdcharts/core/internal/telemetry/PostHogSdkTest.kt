@@ -4,8 +4,18 @@ import com.posthog.kmp.PostHog
 import com.posthog.kmp.PostHogBeforeSend
 import com.posthog.kmp.PostHogConfig
 import com.posthog.kmp.PostHogContext
+import com.posthog.kmp.PostHogEventOptions
+import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import io.github.hdcharts.core.ChartsTelemetry
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonObject
 import java.io.File
 import java.net.InetSocketAddress
 import java.nio.file.Files
@@ -15,9 +25,13 @@ import java.util.zip.GZIPInputStream
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+
+private const val LOOPBACK_TOKEN = "phc_hdcharts_loopback_test"
+private const val CAPTURE_PATH = "/i/v1/analytics/events"
 
 /** Exercises the published SDK's real persistence and networking against a loopback server. */
 class PostHogSdkTest {
@@ -34,16 +48,31 @@ class PostHogSdkTest {
         System.setProperty("user.home", storage.absolutePath)
         server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
         server.createContext("/") { exchange ->
+            exchange.requestBody.close()
+            respond(exchange, """{"status":1,"flags":{},"featureFlags":{}}""")
+        }
+        server.createContext(CAPTURE_PATH) { exchange ->
             val input =
                 if (exchange.requestHeaders.getFirst("Content-Encoding") == "gzip") {
                     GZIPInputStream(exchange.requestBody)
                 } else {
                     exchange.requestBody
                 }
-            requests.add(Request(exchange.requestURI.path, input.bufferedReader().use { it.readText() }))
-            val response = """{"status":1,"flags":{},"featureFlags":{}}""".toByteArray()
-            exchange.sendResponseHeaders(200, response.size.toLong())
-            exchange.responseBody.use { it.write(response) }
+            val body = input.bufferedReader().use { it.readText() }
+            val batch = Json.parseToJsonElement(body).jsonObject
+            val events = batch.getValue("batch").jsonArray
+            val response =
+                buildJsonObject {
+                    putJsonObject("results") {
+                        events.forEach { event ->
+                            val eventUuid = event.jsonObject.getValue("uuid")
+                            val uuid = eventUuid.jsonPrimitive.content
+                            putJsonObject(uuid) { put("result", "ok") }
+                        }
+                    }
+                }
+            respond(exchange, response.toString())
+            requests.add(Request(exchange.requestURI.path, exchange.requestHeaders.getFirst("Authorization"), body))
         }
         server.start()
     }
@@ -59,9 +88,9 @@ class PostHogSdkTest {
     @Test
     fun sdkOptOutStopsNewCapturesButPreviouslyQueuedEventsCanStillBeDelivered() {
         PostHog.setup(
-            loopbackConfig(flushAt = 1000).copy(
-                beforeSend = listOf(PostHogBeforeSend { filterTelemetryEvent(it, platform, enabled = true) }),
-            ),
+            loopbackConfig(flushAt = 1000) {
+                beforeSend = listOf(PostHogBeforeSend { filterTelemetryEvent(it, platform, enabled = true) })
+            },
             PostHogContext(),
         )
         PostHog.capture(CHART_DISPLAYED, mapOf("chart_type" to "line"))
@@ -103,6 +132,14 @@ class PostHogSdkTest {
             val filteredBatch = awaitBatch()
             for (batch in listOf(ownedBatch, filteredBatch)) {
                 assertTrue(batch.contains("\"installation_id\":\"$installationId\""), batch)
+                val envelope = Json.parseToJsonElement(batch).jsonObject
+                val events = envelope.getValue("batch").jsonArray
+                val event = events.single().jsonObject
+                val options = event.getValue("options").jsonObject
+                assertEquals(JsonPrimitive(installationId), event["distinct_id"])
+                assertEquals(JsonPrimitive(false), options[PostHogEventOptions.PROCESS_PERSON_PROFILE])
+                assertFalse("session_id" in event, batch)
+                assertFalse("window_id" in event, batch)
                 listOf(
                     "private-host-user",
                     "private-title",
@@ -125,21 +162,32 @@ class PostHogSdkTest {
         }
     }
 
-    private fun loopbackConfig(flushAt: Int): PostHogConfig =
-        baseTelemetryConfig(platform).copy(
-            projectToken = "phc_hdcharts_loopback_test",
-            host = "http://127.0.0.1:${server.address.port}",
-            flushAt = flushAt,
-            flushIntervalSeconds = 3600,
-        )
+    private fun loopbackConfig(
+        flushAt: Int,
+        configure: PostHogConfig.Builder.() -> Unit = {},
+    ): PostHogConfig =
+        baseTelemetryConfig(platform, LOOPBACK_TOKEN) {
+            host = "http://127.0.0.1:${server.address.port}"
+            this.flushAt = flushAt
+            flushIntervalSeconds = 3600
+            configure()
+        }
 
     private fun awaitBatch(): String {
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10)
-        while (System.nanoTime() < deadline) {
-            val request = requests.poll(100, TimeUnit.MILLISECONDS) ?: continue
-            if (request.path.contains("batch")) return request.body
-        }
-        error("The SDK did not deliver an event batch to the loopback server.")
+        val request = assertNotNull(requests.poll(10, TimeUnit.SECONDS), "The SDK did not deliver an event batch.")
+        assertEquals(CAPTURE_PATH, request.path)
+        assertEquals("Bearer $LOOPBACK_TOKEN", request.authorization)
+        return request.body
+    }
+
+    private fun respond(
+        exchange: HttpExchange,
+        body: String,
+    ) {
+        val response = body.toByteArray()
+        exchange.responseHeaders.set("Content-Type", "application/json")
+        exchange.sendResponseHeaders(200, response.size.toLong())
+        exchange.responseBody.use { it.write(response) }
     }
 
     private fun awaitPersistedEvent() {
@@ -153,6 +201,7 @@ class PostHogSdkTest {
 
     private data class Request(
         val path: String,
+        val authorization: String?,
         val body: String,
     )
 }

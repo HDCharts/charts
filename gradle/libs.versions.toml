@@ -29,7 +29,7 @@ kotlin-multiplatform = "2.5.0"
 compose-screenshot = "0.0.1-alpha16"
 # Coroutines version
 kotlinx-coroutines = "1.11.0"
-posthog-kmp = "0.10.0"
+posthog-kmp = "1.1.0"
 kotlinx-collections-immutable = "0.5.2"
 # https://github.com/Kotlin/kotlinx.serialization
 kotlinx-serialization = "1.13.0"

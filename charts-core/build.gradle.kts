@@ -84,6 +84,7 @@ kotlin {
 
         jvmTest.dependencies {
             implementation(kotlin("test-junit"))
+            implementation(libs.kotlinx.serialization.json)
         }
     }
 }
