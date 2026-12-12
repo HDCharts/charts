@@ -281,7 +281,16 @@ private fun DrawScope.drawChartLineAndMarkers(
 ) {
     val canvasHeight = size.height
     if (lineAnimationProgress >= ANIMATION_TARGET) {
-        drawLinePath(path = path, color = lineColor, brush = lineBrush, alpha = style.line.alpha, stroke = lineStroke)
+        val radius = lineStroke.width / 2f
+        clipRect(left = 0f, top = -radius, right = size.width + radius, bottom = canvasHeight + radius) {
+            drawLinePath(
+                path = path,
+                color = lineColor,
+                brush = lineBrush,
+                alpha = style.line.alpha,
+                stroke = lineStroke,
+            )
+        }
     } else {
         val reveal =
             lineChartRevealWindow(
