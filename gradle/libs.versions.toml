@@ -61,7 +61,7 @@ mavenPublish = "0.37.0"
 # https://github.com/gmazzo/gradle-buildconfig-plugin
 buildConfig = "6.1.2"
 # https://github.com/JLLeitschuh/ktlint-gradle
-ktlint = "14.2.0"
+ktlint = "15.0.1"
 axion-release = "1.21.5"
 # https://insert-koin.io
 # https://mvnrepository.com/artifact/io.insert-koin/koin-bom
