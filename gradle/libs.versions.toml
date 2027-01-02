@@ -36,7 +36,7 @@ kotlinx-serialization = "1.13.0"
 # https://github.com/Kotlin/kotlinx-datetime
 kotlinx-datetime = "0.8.0"
 # https://ktor.io
-ktor = "3.6.2"
+ktor = "3.6.3"
 ksp = "2.3.15"
 compose-gif-recorder = "0.1.7"
 # https://www.cve.org/CVERecord?id=CVE-2024-7254
@@ -55,13 +55,13 @@ jose4j-security = "0.9.6"
 jackson-core-security = "2.18.6"
 
 # https://kotlin.github.io/dokka/
-dokka = "2.3.0"
+dokka = "2.3.1"
 # https://github.com/vanniktech/gradle-maven-publish-plugin
 mavenPublish = "0.37.0"
 # https://github.com/gmazzo/gradle-buildconfig-plugin
 buildConfig = "6.1.2"
 # https://github.com/JLLeitschuh/ktlint-gradle
-ktlint = "14.2.0"
+ktlint = "15.0.1"
 axion-release = "1.21.5"
 # https://insert-koin.io
 # https://mvnrepository.com/artifact/io.insert-koin/koin-bom
