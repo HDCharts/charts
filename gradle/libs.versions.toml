@@ -34,10 +34,10 @@ kotlinx-collections-immutable = "0.5.2"
 # https://github.com/Kotlin/kotlinx.serialization
 kotlinx-serialization = "1.13.0"
 # https://github.com/Kotlin/kotlinx-datetime
-kotlinx-datetime = "0.8.0"
+kotlinx-datetime = "0.9.1"
 # https://ktor.io
 ktor = "3.6.3"
-ksp = "2.3.15"
+ksp = "2.3.16"
 compose-gif-recorder = "0.1.7"
 # https://www.cve.org/CVERecord?id=CVE-2024-7254
 protobuf-security = "3.25.5"
